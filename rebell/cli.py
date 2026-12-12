@@ -23,7 +23,13 @@ def build_parser():
     p_res = sub.add_parser("resolve", help="mark a blocker as resolved")
     p_res.add_argument("id", type=int)
 
-    sub.add_parser("report", help="print a Markdown stand-up report")
+    p_rep = sub.add_parser("report", help="print a Markdown stand-up report")
+    p_rep.add_argument(
+        "--days",
+        type=int,
+        default=report.STALE_DAYS,
+        help="flag blockers older than this many days (default: %(default)s)",
+    )
     return parser
 
 
@@ -44,7 +50,10 @@ def main(argv=None):
             b = storage.resolve_blocker(args.id, args.file)
             print(f"Resolved #{b['id']}: {b['text']}")
         elif args.command == "report":
-            print(report.build_report(storage.load(args.file)), end="")
+            if args.days < 0:
+                raise storage.RebellError("--days must be 0 or more")
+            blockers = storage.load(args.file)
+            print(report.build_report(blockers, stale_days=args.days), end="")
     except storage.RebellError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
