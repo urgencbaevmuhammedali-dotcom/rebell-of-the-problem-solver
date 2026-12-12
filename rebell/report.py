@@ -39,5 +39,6 @@ def build_report(blockers, today=None, stale_days=STALE_DAYS):
                 flags += " [STALE]"
             if not b["owner"]:
                 flags += " [UNOWNED]"
-            lines.append(f"- #{b['id']} {b['text']} ({age} days){flags}")
+            unit = "day" if age == 1 else "days"
+            lines.append(f"- #{b['id']} {b['text']} ({age} {unit}){flags}")
     return "\n".join(lines) + "\n"
