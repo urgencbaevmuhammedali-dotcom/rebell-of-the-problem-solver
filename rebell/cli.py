@@ -1,9 +1,9 @@
-"""Command-line interface: rebell add | list | resolve."""
+"""Command-line interface: rebell add | list | resolve | report."""
 
 import argparse
 import sys
 
-from . import storage
+from . import report, storage
 
 
 def build_parser():
@@ -22,6 +22,8 @@ def build_parser():
 
     p_res = sub.add_parser("resolve", help="mark a blocker as resolved")
     p_res.add_argument("id", type=int)
+
+    sub.add_parser("report", help="print a Markdown stand-up report")
     return parser
 
 
@@ -41,6 +43,8 @@ def main(argv=None):
         elif args.command == "resolve":
             b = storage.resolve_blocker(args.id, args.file)
             print(f"Resolved #{b['id']}: {b['text']}")
+        elif args.command == "report":
+            print(report.build_report(storage.load(args.file)), end="")
     except storage.RebellError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
