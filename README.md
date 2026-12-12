@@ -61,7 +61,8 @@ Open blockers: 2
 ```
 
 Open blockers older than 3 days are marked `[STALE]`; blockers without an owner
-are marked `[UNOWNED]`.
+are marked `[UNOWNED]`. Use `report --days N` to change the 3-day threshold
+(`N` must be 0 or more).
 
 ## Running the tests
 
@@ -70,7 +71,7 @@ pip install pytest
 python -m pytest -q
 ```
 
-Run the command from the repository root. All 10 tests should pass.
+Run the command from the repository root. All 14 tests should pass.
 
 ## License
 
