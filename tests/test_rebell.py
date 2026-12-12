@@ -59,7 +59,7 @@ def test_report_flags_stale_and_unowned():
     ]
     text = report.build_report(blockers, today=date(2026, 12, 12))
     assert "- #1 old (11 days) [STALE]" in text
-    assert "- #2 new (1 days) [UNOWNED]" in text
+    assert "- #2 new (1 day) [UNOWNED]" in text
     assert "done" not in text
 
 
@@ -77,3 +77,31 @@ def test_report_with_no_open_blockers():
 def test_cli_returns_error_code_for_bad_input(data_file, capsys):
     assert cli.main(["--file", data_file, "resolve", "5"]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+def test_report_uses_singular_for_one_day():
+    # Regression test: the report used to print "1 days".
+    blockers = [{"id": 1, "text": "x", "owner": "Ali", "created": "2026-12-11", "status": "open"}]
+    text = report.build_report(blockers, today=date(2026, 12, 12))
+    assert "(1 day)" in text
+    assert "1 days" not in text
+
+
+def test_report_custom_stale_threshold():
+    blockers = [{"id": 1, "text": "x", "owner": "Ali", "created": "2026-12-11", "status": "open"}]
+    today = date(2026, 12, 12)
+    assert "[STALE]" in report.build_report(blockers, today=today, stale_days=0)
+    assert "[STALE]" not in report.build_report(blockers, today=today, stale_days=1)
+
+
+def test_cli_report_days_option(data_file, capsys):
+    storage.add_blocker("very old", "Ali", data_file, date(2020, 1, 1))
+    assert cli.main(["--file", data_file, "report"]) == 0
+    assert "[STALE]" in capsys.readouterr().out
+    assert cli.main(["--file", data_file, "report", "--days", "100000"]) == 0
+    assert "[STALE]" not in capsys.readouterr().out
+
+
+def test_cli_report_rejects_negative_days(data_file, capsys):
+    assert cli.main(["--file", data_file, "report", "--days", "-1"]) == 1
+    assert "--days must be 0 or more" in capsys.readouterr().err
