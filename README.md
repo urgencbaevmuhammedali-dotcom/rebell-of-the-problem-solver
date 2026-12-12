@@ -1,15 +1,15 @@
 # Rebell of the Problem Solver
 
 A small command-line tool for teams: record blockers in one shared file, see
-which ones are still open, and resolve them. The data lives in a plain JSON
-file (`blockers.json`) that the team shares through Git.
+which ones are still open, resolve them, and print a stand-up report. The data
+lives in a plain JSON file (`blockers.json`) that the team shares through Git.
 
-Status: work in progress. Core commands (`add`, `list`, `resolve`) are in the
-first pull request; `report` and tests come next. See [PROPOSAL.md](PROPOSAL.md).
+See [PROPOSAL.md](PROPOSAL.md) for the plan and scope.
 
 ## Setup
 
-Requires Python 3.10 or newer. No dependencies.
+Requires Python 3.10 or newer. The tool has no dependencies; `pytest` is only
+needed to run the tests.
 
 ```bash
 git clone https://github.com/urgencbaevmuhammedali-dotcom/rebell-of-the-problem-solver.git
@@ -25,7 +25,7 @@ python -m rebell resolve 1
 python -m rebell list --all
 ```
 
-Output:
+Output (dates are the day you run it):
 
 ```text
 Added #1: Waiting for API key
@@ -38,8 +38,40 @@ Resolved #1: Waiting for API key
 Use `--file PATH` (before the command) to choose another data file.
 Bad input (empty text, unknown id) prints `error: ...` and exits with code 1.
 
+### Stand-up report
+
+```bash
+python -m rebell --file demo.json add "Waiting for API key" --owner Ali
+python -m rebell --file demo.json add "Unclear task"
+python -m rebell --file demo.json report
+```
+
+Output:
+
+```text
+# Stand-up report (2026-12-12)
+
+Open blockers: 2
+
+## Ali
+- #1 Waiting for API key (0 days)
+
+## Unowned
+- #2 Unclear task (0 days) [UNOWNED]
+```
+
+Open blockers older than 3 days are marked `[STALE]`; blockers without an owner
+are marked `[UNOWNED]`.
+
+## Running the tests
+
+```bash
+pip install pytest
+python -m pytest -q
+```
+
+Run the command from the repository root. All 10 tests should pass.
+
 ## License
 
 MIT
-# rebell-of-the-problem-solver
-Team blocker tracker CLI (Introduction to Open Source final project)
